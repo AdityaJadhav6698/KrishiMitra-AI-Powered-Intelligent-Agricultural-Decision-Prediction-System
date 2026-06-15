@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+v/
+ENV/
+.venv
+
+# SQLite Database (optional, but keep it if you want to deploy the local copy)
+# database/farm.db
+
+# Environments
+.env
+.flaskenv
+
+# IDEs
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

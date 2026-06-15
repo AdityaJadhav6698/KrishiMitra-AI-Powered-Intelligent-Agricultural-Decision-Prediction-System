@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        
+        <!-- Profile Form Left Panel -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <h4 class="fw-bold text-forest mb-3"><i class="fa-solid fa-address-card me-2 text-success"></i>Farmer & Farm Details</h4>
+                <form method="POST" action="{{ url_for('profile') }}">
+                    <!-- Personal info -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-agri">Full Name</label>
+                            <input type="text" class="form-control form-control-agri" name="name" value="{{ user.name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-agri">Email Address</label>
+                            <input type="email" class="form-control form-control-agri" name="email" value="{{ user.email }}" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Farm config -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-agri">Farm Size (Acres)</label>
+                            <input type="number" step="0.1" class="form-control form-control-agri" name="size_acres" value="{{ user.farm.size_acres }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-agri">Primary Crop grown</label>
+                            <select class="form-select form-control-agri" name="crop_type">
+                                <option value="Tomato" {% if user.farm.crop_type == 'Tomato' %}selected{% endif %}>Tomato</option>
+                                <option value="Rice" {% if user.farm.crop_type == 'Rice' %}selected{% endif %}>Rice</option>
+                                <option value="Wheat" {% if user.farm.crop_type == 'Wheat' %}selected{% endif %}>Wheat</option>
+                                <option value="Cotton" {% if user.farm.crop_type == 'Cotton' %}selected{% endif %}>Cotton</option>
+                                <option value="Maize" {% if user.farm.crop_type == 'Maize' %}selected{% endif %}>Maize</option>
+                                <option value="Potato" {% if user.farm.crop_type == 'Potato' %}selected{% endif %}>Potato</option>
+                                <option value="Onion" {% if user.farm.crop_type == 'Onion' %}selected{% endif %}>Onion</option>
+                                <option value="Sugarcane" {% if user.farm.crop_type == 'Sugarcane' %}selected{% endif %}>Sugarcane</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-agri">Soil Texture / Type</label>
+                            <select class="form-select form-control-agri" name="soil_type">
+                                <option value="Alluvial" {% if user.farm.soil_type == 'Alluvial' %}selected{% endif %}>Alluvial Soil</option>
+                                <option value="Black" {% if user.farm.soil_type == 'Black' %}selected{% endif %}>Black Cotton Soil</option>
+                                <option value="Red" {% if user.farm.soil_type == 'Red' %}selected{% endif %}>Red Soil</option>
+                                <option value="Sandy" {% if user.farm.soil_type == 'Sandy' %}selected{% endif %}>Sandy Loam</option>
+                                <option value="Clay" {% if user.farm.soil_type == 'Clay' %}selected{% endif %}>Clayey Soil</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label-agri">Irrigation Source</label>
+                            <select class="form-select form-control-agri" name="irrigation_source">
+                                <option value="Well Water" {% if user.farm.irrigation_source == 'Well Water' %}selected{% endif %}>Open Well / Tubewell</option>
+                                <option value="Canal" {% if user.farm.irrigation_source == 'Canal' %}selected{% endif %}>Canal Irrigation</option>
+                                <option value="Rainfed" {% if user.farm.irrigation_source == 'Rainfed' %}selected{% endif %}>Rainfed Agriculture</option>
+                                <option value="Drip" {% if user.farm.irrigation_source == 'Drip' %}selected{% endif %}>Micro-Drip System</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Location coords (hidden fields updated by leaflet map clicking) -->
+                    <input type="hidden" name="latitude" id="latInput" value="{{ user.farm.latitude or 22.3072 }}">
+                    <input type="hidden" name="longitude" id="lngInput" value="{{ user.farm.longitude or 73.1812 }}">
+                    
+                    <div class="mb-4">
+                        <label class="form-label-agri">Farm Address / Location Name</label>
+                        <input type="text" class="form-control form-control-agri" name="location" id="locInput" value="{{ user.farm.location or 'Gujarat' }}">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-agri-primary w-100 py-2">
+                        <i class="fa-solid fa-floppy-disk me-2"></i>Save Profile & Farm Configuration
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Leaflet Map Picker Right Panel -->
+        <div class="col-lg-5">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold text-forest mb-2"><i class="fa-solid fa-map-location-dot me-2 text-success"></i>Interactive Coordinates Picker</h5>
+                <p class="text-muted small">Click anywhere on the map to pin your exact farm coordinates. Coordinates are used to simulate localized weather risks.</p>
+                <div id="map"></div>
+                <div class="mt-3 p-3 bg-light rounded text-center">
+                    <small class="text-muted">Latitude: <span class="fw-bold" id="latText">{{ user.farm.latitude or '22.3072' }}</span> | Longitude: <span class="fw-bold" id="lngText">{{ user.farm.longitude or '73.1812' }}</span></small>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Saved reports history -->
+    <div class="row g-4 mt-4">
+        <div class="col-12">
+            <div class="glass-card p-4">
+                <h4 class="fw-bold text-forest mb-4"><i class="fa-solid fa-clock-rotate-left me-2 text-success"></i>AgriTwin Intelligence Audit History</h4>
+                
+                <!-- Inner tab selectors -->
+                <ul class="nav nav-tabs mb-3" id="historyTab" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active text-success fw-bold" id="crop-hist-tab" data-bs-toggle="tab" data-bs-target="#crop-hist" type="button" role="tab">Crop Advisor History</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link text-success fw-bold" id="disease-hist-tab" data-bs-toggle="tab" data-bs-target="#disease-hist" type="button" role="tab">Leaf Scan Reports</button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link text-success fw-bold" id="fertilizer-hist-tab" data-bs-toggle="tab" data-bs-target="#fertilizer-hist" type="button" role="tab">Fertilizer Prescription History</button>
+                    </li>
+                </ul>
+                
+                <div class="tab-content" id="historyTabContent">
+                    <!-- Crop Advisor History -->
+                    <div class="tab-pane fade show active" id="crop-hist" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>NPK Inputs</th>
+                                        <th>Soil pH</th>
+                                        <th>Recommended Crop</th>
+                                        <th>Suitability</th>
+                                        <th>Expected Profit</th>
+                                        <th>Report</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if history.crop %}
+                                        {% for rec in history.crop %}
+                                            <tr>
+                                                <td>{{ rec.timestamp.strftime('%d %b, %Y') }}</td>
+                                                <td><small>N: {{ rec.n }}, P: {{ rec.p }}, K: {{ rec.k }}</small></td>
+                                                <td>{{ rec.ph }}</td>
+                                                <td><strong>{{ rec.recommended_crop }}</strong></td>
+                                                <td><span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2">{{ rec.suitability_score }}%</span></td>
+                                                <td>₹{{ "{:,}".format(rec.expected_profit) }}</td>
+                                                <td>
+                                                    <a href="{{ url_for('download_report', report_type='crop', report_id=rec.id) }}" class="btn btn-sm btn-agri-primary py-1 px-3">
+                                                        <i class="fa-solid fa-download me-1"></i> PDF
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted">No crop recommendation reports recorded.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Disease Scan History -->
+                    <div class="tab-pane fade" id="disease-hist" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Scanned Leaf</th>
+                                        <th>Detected Disease</th>
+                                        <th>Confidence</th>
+                                        <th>Infection Area</th>
+                                        <th>Severity</th>
+                                        <th>Report</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if history.disease %}
+                                        {% for rec in history.disease %}
+                                            <tr>
+                                                <td>{{ rec.timestamp.strftime('%d %b, %Y') }}</td>
+                                                <td><img src="/static/uploads/{{ rec.image_name }}" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;"></td>
+                                                <td><strong>{{ rec.disease_name }}</strong></td>
+                                                <td>{{ rec.confidence }}%</td>
+                                                <td>{{ rec.infection_percentage }}%</td>
+                                                <td>
+                                                    <span class="badge {% if rec.severity_level == 'High' %}bg-danger{% elif rec.severity_level == 'Medium' %}bg-warning{% else %}bg-success{% endif %} rounded-pill px-2">
+                                                        {{ rec.severity_level }}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <a href="{{ url_for('download_report', report_type='disease', report_id=rec.id) }}" class="btn btn-sm btn-agri-primary py-1 px-3">
+                                                        <i class="fa-solid fa-download me-1"></i> PDF
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted">No plant disease reports logged.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Fertilizer History -->
+                    <div class="tab-pane fade" id="fertilizer-hist" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Crop</th>
+                                        <th>Soil Type</th>
+                                        <th>Deficiency</th>
+                                        <th>Prescribed Fertilizer</th>
+                                        <th>Dosage Amount</th>
+                                        <th>Report</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if history.fertilizer %}
+                                        {% for rec in history.fertilizer %}
+                                            <tr>
+                                                <td>{{ rec.timestamp.strftime('%d %b, %Y') }}</td>
+                                                <td><strong>{{ rec.crop }}</strong></td>
+                                                <td>{{ rec.soil_type }}</td>
+                                                <td><span class="text-danger small fw-semibold">{{ rec.deficiency }}</span></td>
+                                                <td><strong>{{ rec.recommended_fertilizer }}</strong></td>
+                                                <td><small>{{ rec.quantity_recommendation }}</small></td>
+                                                <td>
+                                                    <a href="{{ url_for('download_report', report_type='fertilizer', report_id=rec.id) }}" class="btn btn-sm btn-agri-primary py-1 px-3">
+                                                        <i class="fa-solid fa-download me-1"></i> PDF
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="7" class="text-center text-muted">No fertilizer prescription cards generated.</td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Initialize Leaflet Map Picker
+    document.addEventListener('DOMContentLoaded', () => {
+        const defaultLat = parseFloat(document.getElementById('latInput').value) || 22.3072;
+        const defaultLng = parseFloat(document.getElementById('lngInput').value) || 73.1812;
+        
+        const map = L.map('map').setView([defaultLat, defaultLng], 7);
+        
+        // OpenStreetMap Tile Layer
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+        
+        // Add Marker
+        let marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
+        
+        // Function to update input elements when marker moves
+        function updateCoordinates(lat, lng) {
+            document.getElementById('latInput').value = lat.toFixed(6);
+            document.getElementById('lngInput').value = lng.toFixed(6);
+            document.getElementById('latText').innerText = lat.toFixed(6);
+            document.getElementById('lngText').innerText = lng.toFixed(6);
+            
+            // Auto lookup reverse geocode mock based on state bounding box
+            let locationName = "Gujarat";
+            if (lat > 18.0 && lat < 21.0 && lng > 72.0 && lng < 78.0) {
+                locationName = "Maharashtra";
+            } else if (lat > 29.0 && lat < 33.0 && lng > 73.0 && lng < 77.0) {
+                locationName = "Punjab";
+            } else if (lat > 24.0 && lat < 28.5 && lng > 77.0 && lng < 84.0) {
+                locationName = "Uttar Pradesh";
+            } else if (lat > 13.0 && lat < 19.0 && lng > 77.0 && lng < 84.0) {
+                locationName = "Andhra Pradesh";
+            } else if (lat > 11.5 && lat < 18.5 && lng > 74.0 && lng < 78.5) {
+                locationName = "Karnataka";
+            } else if (lat > 8.0 && lat < 13.5 && lng > 76.0 && lng < 80.0) {
+                locationName = "Tamil Nadu";
+            }
+            document.getElementById('locInput').value = locationName;
+        }
+        
+        // Map Click event
+        map.on('click', (e) => {
+            const { lat, lng } = e.latlng;
+            marker.setLatLng([lat, lng]);
+            updateCoordinates(lat, lng);
+        });
+        
+        // Marker dragend event
+        marker.on('dragend', () => {
+            const { lat, lng } = marker.getLatLng();
+            updateCoordinates(lat, lng);
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg glass-card p-4">
+                <div class="card-body text-center">
+                    <div class="bg-gradient-forest text-white d-inline-flex p-3 rounded-circle mb-3 shadow-sm">
+                        <i class="fa-solid fa-lock fa-xl"></i>
+                    </div>
+                    <h3 class="fw-bold text-forest mb-4">Welcome back to AgriTwin</h3>
+                    
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3 text-start">
+                            <label for="username" class="form-label form-label-agri">Username</label>
+                            <input type="text" class="form-control form-control-agri" id="username" name="username" placeholder="Enter username" required>
+                        </div>
+                        
+                        <div class="mb-4 text-start">
+                            <label for="password" class="form-label form-label-agri">Password</label>
+                            <input type="password" class="form-control form-control-agri" id="password" name="password" placeholder="Enter password" required>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-agri-primary w-100 py-2 rounded-3 mb-3">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+                        </button>
+                    </form>
+                    
+                    <p class="mb-0 text-muted">Don't have an account? <a href="{{ url_for('register') }}" class="text-success fw-bold text-decoration-none">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

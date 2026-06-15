@@ -1,0 +1,320 @@
+/* KrishiMitra Premium Styling Stylesheet */
+
+:root {
+    --primary-green: #1B5E20;
+    --secondary-green: #2ECC71;
+    --dark-green: #0d230f;
+    --light-green: #e8f5e9;
+    --accent-orange: #f39c12;
+    --bg-gradient: linear-gradient(135deg, #f5fcf6 0%, #eef9f0 100%);
+    --text-primary: #212529;
+    --text-muted: #6c757d;
+    --glass-bg: rgba(255, 255, 255, 0.85);
+    --glass-border: rgba(46, 204, 113, 0.25);
+    --shadow-premium: 0 10px 40px rgba(27, 94, 32, 0.06);
+    --shadow-hover: 0 15px 50px rgba(27, 94, 32, 0.12);
+    --border-radius-lg: 20px;
+    --border-radius-md: 12px;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-gradient);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6, .brand-title {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    color: var(--dark-green);
+}
+
+/* Page Loader Animation */
+.page-fade-in {
+    animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.02);
+}
+::-webkit-scrollbar-thumb {
+    background: var(--secondary-green);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-green);
+}
+
+/* Glassmorphism Design */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-premium);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+    border-color: rgba(46, 204, 113, 0.4);
+}
+
+/* Custom Navigation */
+.navbar-km {
+    background: rgba(13, 35, 15, 0.96) !important;
+    backdrop-filter: blur(8px);
+    border-bottom: 3px solid var(--secondary-green);
+    padding: 15px 0;
+}
+.navbar-brand-km {
+    font-weight: 800;
+    font-size: 1.6rem;
+    color: #fff !important;
+    letter-spacing: 0.5px;
+}
+.navbar-brand-km span {
+    color: var(--secondary-green);
+}
+.nav-link-km {
+    color: rgba(255, 255, 255, 0.85) !important;
+    font-weight: 500;
+    padding: 8px 20px !important;
+    border-radius: 30px;
+    margin: 0 4px;
+    transition: all 0.25s ease;
+}
+.nav-link-km:hover, .nav-link-km.active {
+    color: #fff !important;
+    background: rgba(46, 204, 113, 0.25);
+}
+
+/* Buttons with Ripple/Glow */
+.btn-km-primary {
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    padding: 12px 30px;
+    font-weight: 600;
+    box-shadow: 0 5px 20px rgba(46, 204, 113, 0.3);
+    transition: all 0.3s ease;
+}
+.btn-km-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(46, 204, 113, 0.5);
+    color: #fff;
+}
+.btn-km-outline {
+    background: transparent;
+    color: var(--primary-green);
+    border: 2px solid var(--primary-green);
+    border-radius: 30px;
+    padding: 10px 28px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+.btn-km-outline:hover {
+    background: var(--primary-green);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Premium Form Inputs with Icons */
+.input-group-km {
+    position: relative;
+    margin-bottom: 20px;
+}
+.input-group-km i.input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-green);
+    z-index: 10;
+}
+.form-control-km {
+    border-radius: var(--border-radius-md);
+    border: 1.5px solid rgba(46, 204, 113, 0.25);
+    padding: 14px 16px 14px 45px;
+    font-size: 0.95rem;
+    background: rgba(255, 255, 255, 0.9);
+    transition: all 0.25s ease;
+}
+.form-control-km:focus {
+    border-color: var(--secondary-green);
+    box-shadow: 0 0 0 0.25rem rgba(46, 204, 113, 0.15);
+    outline: none;
+    background: #fff;
+}
+.password-toggle {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: var(--text-muted);
+    z-index: 10;
+}
+.password-toggle:hover {
+    color: var(--primary-green);
+}
+
+/* Weather Intelligence Card */
+.weather-card-km {
+    background: linear-gradient(135deg, var(--dark-green) 0%, var(--primary-green) 100%);
+    color: #fff;
+    border-radius: var(--border-radius-lg);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(13, 35, 15, 0.2);
+}
+.weather-card-km .radar-pulse {
+    position: absolute;
+    right: -30px;
+    top: -30px;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    border: 2px solid rgba(46, 204, 113, 0.15);
+    animation: pulse-ring 4s infinite linear;
+}
+@keyframes pulse-ring {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    50% { opacity: 0.3; }
+    100% { transform: scale(1.5); opacity: 0; }
+}
+
+/* Chat Assistant style */
+.chat-window-km {
+    height: 550px;
+    display: flex;
+    flex-direction: column;
+}
+.chat-messages-box {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 20px;
+    background: rgba(240, 246, 241, 0.5);
+    border-radius: var(--border-radius-md);
+    border: 1px solid rgba(46, 204, 113, 0.15);
+}
+.chat-bubble-km {
+    max-width: 75%;
+    padding: 14px 20px;
+    border-radius: 18px;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
+}
+.chat-bubble-bot {
+    background: #fff;
+    color: var(--text-primary);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    border-left: 4px solid var(--secondary-green);
+}
+.chat-bubble-user {
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+/* Disease Dropzone */
+.dropzone-km {
+    border: 2px dashed var(--secondary-green);
+    background: rgba(46, 204, 113, 0.03);
+    border-radius: var(--border-radius-lg);
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+.dropzone-km:hover {
+    background: rgba(46, 204, 113, 0.08);
+    border-color: var(--primary-green);
+}
+
+/* Voice Assistant floating button */
+.voice-fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(46, 204, 113, 0.4);
+    cursor: pointer;
+    z-index: 9999;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.voice-fab:hover {
+    transform: scale(1.1);
+    box-shadow: 0 15px 35px rgba(46, 204, 113, 0.6);
+}
+.voice-fab.listening {
+    animation: listening-wave 1.5s infinite alternate;
+}
+@keyframes listening-wave {
+    0% { box-shadow: 0 0 0 0px rgba(46, 204, 113, 0.6); }
+    100% { box-shadow: 0 0 0 20px rgba(46, 204, 113, 0); }
+}
+
+/* Leaflet Map coordinates picker wrapper */
+#leaflet-picker-map {
+    height: 350px;
+    border-radius: var(--border-radius-lg);
+    border: 1.5px solid rgba(46, 204, 113, 0.25);
+    box-shadow: var(--shadow-premium);
+}
+
+/* Custom Tab Styling */
+.tab-link-km {
+    border: none !important;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    font-weight: 600;
+    padding: 12px 24px !important;
+    border-radius: 30px !important;
+    margin-right: 8px;
+    transition: all 0.3s ease;
+}
+.tab-link-km.active {
+    background: var(--light-green) !important;
+    color: var(--primary-green) !important;
+}
+
+/* Info Tooltips/Alerts */
+.alert-km {
+    border-radius: var(--border-radius-md);
+    border: none;
+    box-shadow: var(--shadow-premium);
+}

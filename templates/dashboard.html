@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header Summary -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <div>
+            <h2 class="fw-bold text-forest mb-1">Welcome, {{ user.name }}</h2>
+            <p class="text-muted mb-0"><i class="fa-solid fa-location-dot me-1 text-success"></i> Farm Location: <span class="fw-semibold">{{ user.farm.location }}</span></p>
+        </div>
+        <div class="mt-2 mt-md-0">
+            <span class="badge bg-success p-2 fs-6 rounded-pill"><i class="fa-solid fa-clock me-1"></i> Live Session</span>
+        </div>
+    </div>
+    
+    <!-- Stats Cards Row -->
+    <div class="row g-4 mb-4">
+        <!-- Card 1: Total Predictions -->
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Total Analyses</span>
+                    <h3 class="fw-bold text-forest mt-1 mb-0">{{ total_predictions }}</h3>
+                </div>
+                <div class="bg-success text-white p-3 rounded-3">
+                    <i class="fa-solid fa-calculator fa-xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 2: Crop Health -->
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Crop Health Status</span>
+                    <h5 class="fw-bold mt-2 mb-0 {% if 'Critical' in crop_health %}text-danger{% elif 'Warning' in crop_health %}text-warning{% else %}text-success{% endif %}">
+                        {{ crop_health }}
+                    </h5>
+                </div>
+                <div class="bg-success text-white p-3 rounded-3">
+                    <i class="fa-solid fa-kit-medical fa-xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 3: Expected Profit -->
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Avg Expected Profit</span>
+                    <h3 class="fw-bold text-forest mt-1 mb-0">₹{{ "{:,}".format(expected_profit) }}</h3>
+                </div>
+                <div class="bg-success text-white p-3 rounded-3">
+                    <i class="fa-solid fa-indian-rupee-sign fa-xl"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card 4: Weather Risk -->
+        <div class="col-md-6 col-lg-3">
+            <div class="glass-card p-3 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small fw-semibold text-uppercase">Weather Threat Index</span>
+                    <h5 class="fw-bold text-success mt-2 mb-0" id="threatText">Checking...</h5>
+                </div>
+                <div class="bg-success text-white p-3 rounded-3">
+                    <i class="fa-solid fa-triangle-exclamation fa-xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Weather Widget and Summary Charts -->
+    <div class="row g-4 mb-4">
+        <!-- Weather Radar Widget -->
+        <div class="col-lg-4">
+            <div class="weather-widget glass-card text-light h-100">
+                <div class="weather-radar"></div>
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-cloud-sun-rain me-2 text-warning"></i>Live Weather Intel</h5>
+                <h3 class="display-5 fw-bold mb-0" id="weatherTemp">--°C</h3>
+                <p class="mb-3 fs-5" id="weatherStatus">Loading...</p>
+                <hr class="border-light opacity-25">
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <small class="text-white-50">Humidity</small>
+                        <p class="mb-0 fw-bold" id="weatherHum">--%</p>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-white-50">Rain Probability</small>
+                        <p class="mb-0 fw-bold" id="weatherRain">--%</p>
+                    </div>
+                </div>
+                <div class="p-2 rounded bg-white bg-opacity-10 border border-light border-opacity-10" id="weatherWarningBox">
+                    <small class="fw-semibold text-warning" id="weatherWarning">Analyzing local patterns...</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Interactive Chart Panel -->
+        <div class="col-lg-8">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-forest mb-0"><i class="fa-solid fa-chart-line me-2 text-success"></i>Price Trend & Forecast Center</h5>
+                    <select class="form-select form-select-sm w-auto" id="chartCropSelector" onchange="updatePriceChart()">
+                        <option value="Tomato">Tomato</option>
+                        <option value="Onion" selected>Onion</option>
+                        <option value="Rice">Rice</option>
+                        <option value="Wheat">Wheat</option>
+                        <option value="Potato">Potato</option>
+                    </select>
+                </div>
+                <div style="height: 250px; position: relative;">
+                    <canvas id="priceTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Table logs of Recent Activity -->
+    <div class="row g-4">
+        <!-- Crop recommendations table -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold text-forest mb-3"><i class="fa-solid fa-seedling me-2 text-success"></i>Recent Crop Recommendations</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="table-success border-0">
+                                <th>Recommended</th>
+                                <th>Suitability</th>
+                                <th>Profit/Acre</th>
+                                <th>Report</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if predictions %}
+                                {% for pred in predictions %}
+                                    <tr>
+                                        <td><strong>{{ pred.recommended_crop }}</strong></td>
+                                        <td><span class="badge bg-success bg-opacity-10 text-success rounded-pill px-2">{{ pred.suitability_score }}%</span></td>
+                                        <td>₹{{ "{:,}".format(pred.expected_profit) }}</td>
+                                        <td>
+                                            <a href="{{ url_for('download_report', report_type='crop', report_id=pred.id) }}" class="btn btn-outline-success btn-sm rounded-pill py-0 px-2" title="Download PDF Report">
+                                                <i class="fa-solid fa-file-pdf"></i> PDF
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No crop predictions run yet.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end mt-2">
+                    <a href="{{ url_for('prediction') }}" class="btn btn-sm btn-agri-outline rounded-pill px-3">Run Analysis</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Plant disease reports table -->
+        <div class="col-lg-6">
+            <div class="glass-card p-4 h-100">
+                <h5 class="fw-bold text-forest mb-3"><i class="fa-solid fa-bug me-2 text-success"></i>Recent Disease Diagnostics</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="table-success border-0">
+                                <th>Disease</th>
+                                <th>Spread %</th>
+                                <th>Severity</th>
+                                <th>Report</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if diseases %}
+                                {% for dis in diseases %}
+                                    <tr>
+                                        <td><strong>{{ dis.disease_name }}</strong></td>
+                                        <td>{{ dis.infection_percentage }}%</td>
+                                        <td>
+                                            <span class="badge {% if dis.severity_level == 'High' %}bg-danger{% elif dis.severity_level == 'Medium' %}bg-warning{% else %}bg-success{% endif %} rounded-pill px-2">
+                                                {{ dis.severity_level }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('download_report', report_type='disease', report_id=dis.id) }}" class="btn btn-outline-success btn-sm rounded-pill py-0 px-2" title="Download PDF Report">
+                                                <i class="fa-solid fa-file-pdf"></i> PDF
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No leaf scans recorded yet.</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-end mt-2">
+                    <a href="{{ url_for('prediction') }}#disease-tab" class="btn btn-sm btn-agri-outline rounded-pill px-3">Scan Leaf</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    let priceChart;
+    
+    // Fetch Simulated weather data
+    function loadWeather() {
+        const location = "{{ user.farm.location or 'Gujarat' }}";
+        fetch(`/weather?location=${encodeURIComponent(location)}`)
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('weatherTemp').innerText = `${data.temperature}°C`;
+                document.getElementById('weatherStatus').innerText = data.status;
+                document.getElementById('weatherHum').innerText = `${data.humidity}%`;
+                document.getElementById('weatherRain').innerText = `${data.rainfall_probability}%`;
+                document.getElementById('weatherWarning').innerText = data.warning;
+                
+                // Threat Index Calculation
+                const threatText = document.getElementById('threatText');
+                if (data.risk_score >= 70) {
+                    threatText.innerText = "High Risk";
+                    threatText.className = "fw-bold text-danger mt-2 mb-0";
+                } else if (data.risk_score >= 40) {
+                    threatText.innerText = "Medium Risk";
+                    threatText.className = "fw-bold text-warning mt-2 mb-0";
+                } else {
+                    threatText.innerText = "Low Risk";
+                    threatText.className = "fw-bold text-success mt-2 mb-0";
+                }
+            })
+            .catch(err => {
+                console.error("Weather service error:", err);
+            });
+    }
+    
+    // Initialize & Update Chart.js
+    function initChart(dates, prices) {
+        const ctx = document.getElementById('priceTrendChart').getContext('2d');
+        if (priceChart) {
+            priceChart.destroy();
+        }
+        
+        priceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Market Price Forecast (INR/Quintal)',
+                    data: prices,
+                    borderColor: '#2d6a4f',
+                    backgroundColor: 'rgba(82, 183, 136, 0.15)',
+                    fill: true,
+                    tension: 0.3,
+                    borderWidth: 3,
+                    pointBackgroundColor: '#1b4332',
+                    pointBorderColor: '#fff',
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: { color: 'rgba(0,0,0,0.05)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+    
+    function updatePriceChart() {
+        const crop = document.getElementById('chartCropSelector').value;
+        const formData = new FormData();
+        formData.append('crop', crop);
+        
+        fetch('/predict-price', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                console.error("Market model error:", data.error);
+                return;
+            }
+            initChart(data.dates, data.prices);
+        })
+        .catch(err => console.error("API error:", err));
+    }
+    
+    // Initial loads
+    document.addEventListener('DOMContentLoaded', () => {
+        loadWeather();
+        updatePriceChart();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KrishiMitra – Your AI Farming Companion</title>
+    
+    <!-- Google Fonts Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS (Pre-loaded asynchronously or fallback to prevent load blocking) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    
+    <!-- FontAwesome Icons (deferred to avoid page block) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    
+    <!-- KrishiMitra Premium Stylesheet -->
+    <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet">
+    
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Main Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-km">
+        <div class="container">
+            <a class="navbar-brand navbar-brand-km" href="{{ url_for('dashboard.home') }}">
+                <i class="fa-solid fa-seedling text-success me-2"></i>Krishi<span>Mitra</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link nav-link-km {% if request.endpoint == 'dashboard.home' %}active{% endif %}" href="{{ url_for('dashboard.home') }}">Home</a>
+                    </li>
+                    {% if session.get('user_id') %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-km {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-km {% if request.endpoint == 'predictions.index' %}active{% endif %}" href="{{ url_for('predictions.index') }}">Prediction Center</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-km {% if request.endpoint == 'chatbot.index' %}active{% endif %}" href="{{ url_for('chatbot.index') }}">Agri-Chat</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-km {% if request.endpoint == 'dashboard.profile' %}active{% endif %}" href="{{ url_for('dashboard.profile') }}">My Farm</a>
+                        </li>
+                        <li class="nav-item ms-lg-3">
+                            <a class="btn btn-danger btn-sm px-4 rounded-pill" href="{{ url_for('auth.logout') }}"><i class="fa-solid fa-right-from-bracket me-1"></i>Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-km {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">Login</a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-km-primary btn-sm rounded-pill px-4" href="{{ url_for('auth.register') }}">Register</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show alert-km" role="alert">
+                        <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-circle-xmark{% else %}fa-circle-info{% endif %} me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="page-fade-in">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Floating Voice Assistant Widget -->
+    <div class="voice-fab" id="voiceBtn" title="Speak with Krishi AI Assistant">
+        <i class="fa-solid fa-microphone-slash" id="voiceIcon"></i>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="bg-dark text-light py-4 mt-5 border-top border-success">
+        <div class="container text-center">
+            <p class="mb-1">&copy; 2026 KrishiMitra. Made with <i class="fa-solid fa-heart text-success"></i> for sustainable farming.</p>
+            <small class="text-muted">Your AI Farming Companion — National Hackathon Edition</small>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6Rz5YNM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL" crossorigin="anonymous"></script>
+    
+    <!-- Resilient Timeout Fetch Wrapper and Voice Recognition Scripts -->
+
+    <script>
+        // Fetch wrapper with automatic Abort Controller to prevent infinite page hangs
+        async function fetchWithTimeout(resource, options = {}) {
+            const { timeout = 15000 } = options; // 15 seconds timeout limit
+            
+            const controller = new AbortController();
+            const id = setTimeout(() => controller.abort(), timeout);
+            
+            try {
+                const response = await fetch(resource, {
+                    ...options,
+                    signal: controller.signal
+                });
+                clearTimeout(id);
+                return response;
+            } catch (error) {
+                clearTimeout(id);
+                if (error.name === 'AbortError') {
+                    throw new Error("Request timed out. Please check your connection or try again.");
+                }
+                throw error;
+            }
+        }
+
+        const voiceBtn = document.getElementById('voiceBtn');
+        const voiceIcon = document.getElementById('voiceIcon');
+        
+        let recognition;
+        let isListening = false;
+        
+        // Setup Speech Synthesis
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 1.05;
+                utterance.pitch = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        // Setup Speech Recognition
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-IN';
+            
+            recognition.onstart = () => {
+                isListening = true;
+                if (voiceBtn) voiceBtn.classList.add('listening');
+                if (voiceIcon) voiceIcon.className = 'fa-solid fa-microphone text-white';
+                speak("Krishi AI is listening. What is your question?");
+            };
+            
+            recognition.onend = () => {
+                isListening = false;
+                if (voiceBtn) voiceBtn.classList.remove('listening');
+                if (voiceIcon) voiceIcon.className = 'fa-solid fa-microphone-slash';
+            };
+            
+            recognition.onerror = (event) => {
+                console.log("Voice Error:", event.error);
+                isListening = false;
+                if (voiceBtn) voiceBtn.classList.remove('listening');
+                if (voiceIcon) voiceIcon.className = 'fa-solid fa-microphone-slash';
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.toLowerCase();
+                console.log("Voice Input Received:", transcript);
+                handleVoiceCommand(transcript);
+            };
+        } else {
+            if (voiceBtn) voiceBtn.style.display = 'none';
+        }
+        
+        if (voiceBtn) {
+            voiceBtn.addEventListener('click', () => {
+                if (!recognition) return;
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            });
+        }
+
+        
+        function handleVoiceCommand(command) {
+            if (command.includes('dashboard') || command.includes('home')) {
+                speak("Navigating to dashboard");
+                window.location.href = "{{ url_for('dashboard.index') }}";
+            } else if (command.includes('predict') || command.includes('prediction') || command.includes('advisor')) {
+                speak("Opening prediction center");
+                window.location.href = "{{ url_for('predictions.index') }}";
+            } else if (command.includes('chat') || command.includes('assistant') || command.includes('ask')) {
+                speak("Opening Krishi AI chatbot");
+                window.location.href = "{{ url_for('chatbot.index') }}";
+            } else if (command.includes('profile') || command.includes('farm') || command.includes('my location')) {
+                speak("Opening profile");
+                window.location.href = "{{ url_for('dashboard.profile') }}";
+            } else if (command.includes('logout') || command.includes('sign out')) {
+                speak("Logging out");
+                window.location.href = "{{ url_for('auth.logout') }}";
+            } else {
+                speak("Asking assistant: " + command);
+                // Call chatbot directly
+                fetchWithTimeout('/chatbot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: command, language: 'en' })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    speak(data.response);
+                })
+                .catch(err => {
+                    speak("Sorry, I could not complete that request. Say: go to dashboard, or open chatbot.");
+                });
+            }
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

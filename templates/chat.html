@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="glass-card p-4 d-flex flex-column" style="height: 650px;">
+                
+                <!-- Chat Header -->
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-success border-opacity-25">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-success text-white p-2 rounded-circle me-3">
+                            <i class="fa-solid fa-robot fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold text-forest mb-0">AgriTwin Chat Assistant</h5>
+                            <small class="text-success fw-semibold"><i class="fa-solid fa-circle me-1 animate-pulse" style="font-size: 8px;"></i> Online Advisor</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Language selector -->
+                    <div class="d-flex align-items-center gap-2">
+                        <label class="text-muted small fw-bold">Language:</label>
+                        <select class="form-select form-select-sm w-auto rounded-pill" id="chatLang">
+                            <option value="en" selected>English</option>
+                            <option value="hi">हिंदी (Hindi)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Chat Messages Box -->
+                <div class="chat-messages d-flex flex-column" id="chatBox">
+                    <div class="chat-bubble chat-bubble-bot align-self-start">
+                        Hello! I am your AgriTwin AI assistant. How can I help you today? You can ask me questions about crop selection, leaf diseases, fertilizers, watering, or market trends.
+                    </div>
+                </div>
+                
+                <!-- Typing Status indicator -->
+                <div id="typingIndicator" class="text-muted small ps-3 mb-2 d-none">
+                    <i class="fa-solid fa-pen-nib fa-fade me-1"></i> AgriTwin is typing...
+                </div>
+                
+                <!-- Chat Input Controls -->
+                <form id="chatForm" onsubmit="sendMessage(event)" class="mt-auto">
+                    <div class="input-group">
+                        <button type="button" class="btn btn-outline-success border-end-0 rounded-start-pill px-3" id="micBtn" title="Speak your question">
+                            <i class="fa-solid fa-microphone" id="micIcon"></i>
+                        </button>
+                        <input type="text" class="form-control form-control-agri border-start-0 py-3" id="chatInput" placeholder="Type your agricultural question here..." autocomplete="off" required>
+                        <button type="submit" class="btn btn-agri-primary rounded-end-pill px-4">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </form>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chatBox = document.getElementById('chatBox');
+    const chatInput = document.getElementById('chatInput');
+    const chatLang = document.getElementById('chatLang');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const micBtn = document.getElementById('micBtn');
+    const micIcon = document.getElementById('micIcon');
+    
+    // Voice support locally inside chat panel
+    let chatRecognition;
+    let isChatListening = false;
+    
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        chatRecognition = new SpeechRecognition();
+        chatRecognition.continuous = false;
+        chatRecognition.interimResults = false;
+        
+        chatRecognition.onstart = () => {
+            isChatListening = true;
+            micIcon.className = 'fa-solid fa-microphone-lines text-danger';
+            chatInput.placeholder = "Listening... Speak now";
+        };
+        
+        chatRecognition.onend = () => {
+            isChatListening = false;
+            micIcon.className = 'fa-solid fa-microphone';
+            chatInput.placeholder = "Type your agricultural question here...";
+        };
+        
+        chatRecognition.onresult = (event) => {
+            const result = event.results[0][0].transcript;
+            chatInput.value = result;
+        };
+    } else {
+        micBtn.style.display = 'none';
+    }
+    
+    micBtn.addEventListener('click', () => {
+        if (!chatRecognition) return;
+        
+        // Match language code
+        const lang = chatLang.value;
+        chatRecognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+        
+        if (isChatListening) {
+            chatRecognition.stop();
+        } else {
+            chatRecognition.start();
+        }
+    });
+
+    function appendMessage(text, isUser) {
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble ${isUser ? 'chat-bubble-user align-self-end' : 'chat-bubble-bot align-self-start'}`;
+        bubble.innerText = text;
+        chatBox.appendChild(bubble);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function sendMessage(e) {
+        e.preventDefault();
+        const msg = chatInput.value.trim();
+        if (!msg) return;
+        
+        appendMessage(msg, true);
+        chatInput.value = '';
+        
+        // Show Typing Indicator
+        typingIndicator.classList.remove('d-none');
+        
+        const lang = chatLang.value;
+        
+        fetch('/chatbot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: msg, language: lang })
+        })
+        .then(res => res.json())
+        .then(data => {
+            typingIndicator.classList.add('d-none');
+            appendMessage(data.response, false);
+            
+            // Text to Speech Response if enabled
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(data.response);
+                utterance.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+                window.speechSynthesis.speak(utterance);
+            }
+        })
+        .catch(err => {
+            typingIndicator.classList.add('d-none');
+            appendMessage("Sorry, I am facing network issues. Please try again.", false);
+        });
+    }
+</script>
+{% endblock %}

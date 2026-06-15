@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="bg-gradient-forest text-light py-5 mb-5 position-relative overflow-hidden" style="min-height: 500px; display: flex; align-items: center;">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <span class="badge bg-success px-3 py-2 rounded-pill mb-3">AI-Powered Farming System</span>
+                <h1 class="display-3 fw-bold mb-3 brand-title">AgriTwin <span class="text-success">AI</span></h1>
+                <p class="lead mb-4 fs-4 text-white-50">Intelligent agricultural decision support system creating a digital twin of soil health, crop growth, weather risks, and market dynamics to maximize yield and protect farmers.</p>
+                <div class="d-flex gap-3">
+                    {% if session.get('user_id') %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-success btn-lg px-4 rounded-pill"><i class="fa-solid fa-chart-line me-2"></i>Go to Dashboard</a>
+                    {% else %}
+                        <a href="{{ url_for('register') }}" class="btn btn-success btn-lg px-4 rounded-pill"><i class="fa-solid fa-user-plus me-2"></i>Get Started Free</a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg px-4 rounded-pill"><i class="fa-solid fa-sign-in-alt me-2"></i>Sign In</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <!-- Floating Glassmorphic System Card -->
+                <div class="glass-card p-4 text-dark border-light shadow-lg" style="background: rgba(255, 255, 255, 0.9);">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-success text-white p-3 rounded-circle me-3">
+                            <i class="fa-solid fa-robot fa-xl"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">Live AI Advisor</h5>
+                            <small class="text-muted">Analyzing Farm parameters...</small>
+                        </div>
+                    </div>
+                    <ul class="list-group list-group-flush bg-transparent">
+                        <li class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between">
+                            <span>Crop Recommendation:</span>
+                            <span class="fw-bold text-success">Tomato (96% suitability)</span>
+                        </li>
+                        <li class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between">
+                            <span>Predicted Disease:</span>
+                            <span class="fw-bold text-danger">Early Blight (12% spread)</span>
+                        </li>
+                        <li class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between">
+                            <span>Irrigation Optimization:</span>
+                            <span class="fw-bold text-primary">Water in 2 days (Save 35%)</span>
+                        </li>
+                        <li class="list-group-item bg-transparent px-0 py-2 d-flex justify-content-between">
+                            <span>Onion Market Trend:</span>
+                            <span class="fw-bold text-warning">Hold 10 days (+₹450/qtl)</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Visual abstract background decor -->
+    <div style="position: absolute; bottom: -50px; right: -50px; width: 300px; height: 300px; background: rgba(82, 183, 136, 0.15); border-radius: 50%; filter: blur(50px);"></div>
+</div>
+
+<!-- Features Section -->
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-forest">Core Intelligence Modules</h2>
+        <p class="text-muted col-lg-7 mx-auto">AgriTwin AI brings state-of-the-art predictive machine learning models directly to the palm of the farmer.</p>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Feature 1: Crop recommendation -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm glass-card p-3">
+                <div class="card-body">
+                    <div class="text-success mb-3 fs-3">
+                        <i class="fa-solid fa-seedling"></i>
+                    </div>
+                    <h5 class="card-title fw-bold text-forest">AI Crop Recommendation</h5>
+                    <p class="card-text text-muted">Submit your soil Nitrogen, Phosphorus, Potassium (NPK), pH, and regional weather parameters to find the most profitable and high-yielding crop.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feature 2: Yield prediction -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm glass-card p-3">
+                <div class="card-body">
+                    <div class="text-success mb-3 fs-3">
+                        <i class="fa-solid fa-chart-bar"></i>
+                    </div>
+                    <h5 class="card-title fw-bold text-forest">Smart Crop Yield Prediction</h5>
+                    <p class="card-text text-muted">Estimate tonnage production using your farming area, season, temperature, rainfall, and pesticide quantity with Random Forest Regressors.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feature 3: Plant disease scanner -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm glass-card p-3">
+                <div class="card-body">
+                    <div class="text-success mb-3 fs-3">
+                        <i class="fa-solid fa-bug"></i>
+                    </div>
+                    <h5 class="card-title fw-bold text-forest">Computer Vision Disease Detection</h5>
+                    <p class="card-text text-muted">Snap a picture of an infected plant leaf. Our Deep Learning CNN model identifies disease names, severity levels, and organic treatment plans.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feature 4: Fertilizer recommendation -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm glass-card p-3">
+                <div class="card-body">
+                    <div class="text-success mb-3 fs-3">
+                        <i class="fa-solid fa-flask"></i>
+                    </div>
+                    <h5 class="card-title fw-bold text-forest">Fertilizer Advisor</h5>
+                    <p class="card-text text-muted">Identify exact soil nutrient deficiencies. Receive exact dosage numbers for Urea, SSP, or MOP, and customized split schedules.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feature 5: Irrigation optimization -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm glass-card p-3">
+                <div class="card-body">
+                    <div class="text-success mb-3 fs-3">
+                        <i class="fa-solid fa-droplet"></i>
+                    </div>
+                    <h5 class="card-title fw-bold text-forest">AI Irrigation Optimization</h5>
+                    <p class="card-text text-muted">Save water by up to 35%. Predict upcoming watering schedules based on soil moisture, weather data, and crop growth stages.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Feature 6: Market price forecasting -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm glass-card p-3">
+                <div class="card-body">
+                    <div class="text-success mb-3 fs-3">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <h5 class="card-title fw-bold text-forest">Market Price Trend Analyzer</h5>
+                    <p class="card-text text-muted">Analyze 15-day future market prices for crops. Make intelligent decisions about holding or selling crops for maximum profit.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Banner -->
+<div class="bg-light py-5 border-top border-bottom border-light">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h2 class="fw-bold text-forest mb-3">Designed for the Indian Farmer</h2>
+                <p class="text-muted leading-relaxed">AgriTwin AI bridges complex technology stack into a simple, responsive portal. With built-in multilingual support (English & Hindi) and voice recognition, farmers can operate the system in hands-free mode directly in the field.</p>
+                <div class="d-flex align-items-center gap-3 mt-4">
+                    <div class="bg-white p-3 rounded shadow-sm border border-success d-flex align-items-center">
+                        <i class="fa-solid fa-microphone text-success me-2 fa-lg"></i>
+                        <span class="fw-semibold">Voice Commands support</span>
+                    </div>
+                    <div class="bg-white p-3 rounded shadow-sm border border-success d-flex align-items-center">
+                        <i class="fa-solid fa-language text-success me-2 fa-lg"></i>
+                        <span class="fw-semibold">Hindi & English Support</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 text-center mt-4 mt-md-0">
+                <img src="https://images.unsplash.com/photo-1593113630400-ea4288922497?auto=format&fit=crop&q=80&w=600" class="img-fluid rounded-4 shadow" alt="Farmer holding tablet">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

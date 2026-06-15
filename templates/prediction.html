@@ -1,0 +1,822 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold text-forest">AgriTwin Predictive Intelligence Center</h2>
+        <p class="text-muted">Select an AI module below to generate forecasts, recommendations, and analytics</p>
+    </div>
+    
+    <!-- Tab Headers -->
+    <div class="d-flex justify-content-center flex-wrap mb-4 border-bottom border-success border-opacity-25" role="tablist">
+        <button class="prediction-tab-btn active" id="crop-tab" data-bs-toggle="tab" data-bs-target="#crop-pane" type="button" role="tab"><i class="fa-solid fa-seedling me-2"></i>Crop Recommendation</button>
+        <button class="prediction-tab-btn" id="yield-tab" data-bs-toggle="tab" data-bs-target="#yield-pane" type="button" role="tab"><i class="fa-solid fa-chart-line me-2"></i>Yield Estimator</button>
+        <button class="prediction-tab-btn" id="disease-tab" data-bs-toggle="tab" data-bs-target="#disease-pane" type="button" role="tab"><i class="fa-solid fa-bug me-2"></i>Disease Scanner</button>
+        <button class="prediction-tab-btn" id="fertilizer-tab" data-bs-toggle="tab" data-bs-target="#fertilizer-pane" type="button" role="tab"><i class="fa-solid fa-flask me-2"></i>Fertilizer Advisor</button>
+        <button class="prediction-tab-btn" id="irrigation-tab" data-bs-toggle="tab" data-bs-target="#irrigation-pane" type="button" role="tab"><i class="fa-solid fa-droplet me-2"></i>Irrigation Optimization</button>
+        <button class="prediction-tab-btn" id="market-tab" data-bs-toggle="tab" data-bs-target="#market-pane" type="button" role="tab"><i class="fa-solid fa-scale-balanced"></i> Market Price Predictor</button>
+    </div>
+    
+    <!-- Tab Panes -->
+    <div class="tab-content">
+        
+        <!-- Tab 1: Crop recommendation -->
+        <div class="tab-pane fade show active" id="crop-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="glass-card p-4">
+                        <h5 class="fw-bold text-forest mb-3">Input Soil & Climate Parameters</h5>
+                        <form id="cropForm" onsubmit="submitCropForm(event)">
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Nitrogen (N)</label>
+                                    <input type="number" class="form-control form-control-agri" name="n" min="10" max="150" value="80" required>
+                                    <small class="text-muted">Optimal: 50-100 ppm</small>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Phosphorus (P)</label>
+                                    <input type="number" class="form-control form-control-agri" name="p" min="10" max="120" value="45" required>
+                                    <small class="text-muted">Optimal: 30-80 ppm</small>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Potassium (K)</label>
+                                    <input type="number" class="form-control form-control-agri" name="k" min="10" max="150" value="45" required>
+                                    <small class="text-muted">Optimal: 30-100 ppm</small>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Soil pH</label>
+                                    <input type="number" step="0.1" class="form-control form-control-agri" name="ph" min="3.5" max="9.0" value="6.2" required>
+                                    <small class="text-muted">Optimal: 5.5-7.5</small>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Temperature (°C)</label>
+                                    <input type="number" class="form-control form-control-agri" name="temp" min="10" max="45" value="28" required>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Humidity (%)</label>
+                                    <input type="number" class="form-control form-control-agri" name="hum" min="20" max="100" value="70" required>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label-agri">Annual Rainfall (mm)</label>
+                                <input type="number" class="form-control form-control-agri" name="rainfall" min="30" max="350" value="120" required>
+                            </div>
+                            <button type="submit" class="btn btn-agri-primary w-100 py-2">
+                                <i class="fa-solid fa-gears me-2"></i>Generate Recommendation
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center" id="cropResult">
+                        <div class="text-muted py-5">
+                            <i class="fa-solid fa-seedling fa-4x text-success text-opacity-25 mb-3"></i>
+                            <h5>Result Display Panel</h5>
+                            <p>Fill out the parameters and click generate to run the Random Forest model.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 2: Yield Estimator -->
+        <div class="tab-pane fade" id="yield-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="glass-card p-4">
+                        <h5 class="fw-bold text-forest mb-3">Input Regional Yield Factors</h5>
+                        <form id="yieldForm" onsubmit="submitYieldForm(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">Crop Name</label>
+                                    <select class="form-select form-control-agri" name="crop">
+                                        <option value="Tomato">Tomato</option>
+                                        <option value="Rice">Rice</option>
+                                        <option value="Wheat">Wheat</option>
+                                        <option value="Cotton">Cotton</option>
+                                        <option value="Maize">Maize</option>
+                                        <option value="Potato">Potato</option>
+                                        <option value="Onion">Onion</option>
+                                        <option value="Sugarcane">Sugarcane</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">Season</label>
+                                    <select class="form-select form-control-agri" name="season">
+                                        <option value="Kharif">Kharif</option>
+                                        <option value="Rabi">Rabi</option>
+                                        <option value="Summer">Summer</option>
+                                        <option value="Whole Year">Whole Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">Farming Area (Acres)</label>
+                                    <input type="number" step="0.1" class="form-control form-control-agri" name="area" min="0.5" value="2.5" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">State</label>
+                                    <select class="form-select form-control-agri" name="state">
+                                        <option value="Gujarat">Gujarat</option>
+                                        <option value="Maharashtra">Maharashtra</option>
+                                        <option value="Punjab">Punjab</option>
+                                        <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                        <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                        <option value="Karnataka">Karnataka</option>
+                                        <option value="Tamil Nadu">Tamil Nadu</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 mb-3">
+                                    <label class="form-label-agri">Rainfall (mm)</label>
+                                    <input type="number" class="form-control form-control-agri" name="rainfall" min="30" max="350" value="130" required>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="form-label-agri">Temp (°C)</label>
+                                    <input type="number" class="form-control form-control-agri" name="temp" min="10" max="45" value="29" required>
+                                </div>
+                                <div class="col-4 mb-3">
+                                    <label class="form-label-agri">Pesticides (kg)</label>
+                                    <input type="number" step="0.1" class="form-control form-control-agri" name="pesticide" min="0" value="3.5" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-agri-primary w-100 py-2 mt-2">
+                                <i class="fa-solid fa-calculator me-2"></i>Estimate Yield Production
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center" id="yieldResult">
+                        <div class="text-muted py-5">
+                            <i class="fa-solid fa-chart-line fa-4x text-success text-opacity-25 mb-3"></i>
+                            <h5>Result Display Panel</h5>
+                            <p>Predict expected yields based on location, regional weather patterns, and crop constraints.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 3: Disease Scanner -->
+        <div class="tab-pane fade" id="disease-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="glass-card p-4">
+                        <h5 class="fw-bold text-forest mb-3">AI Leaf Scanner Module</h5>
+                        <p class="text-muted small">Snap a photo of the infected crop leaf and upload it below. Our convolutional neural network will analyze the leaf texture, color variations, and spot configurations.</p>
+                        
+                        <form id="diseaseForm" enctype="multipart/form-data" onsubmit="submitDiseaseForm(event)">
+                            <div class="scanner-dropzone mb-3" onclick="document.getElementById('leafImageInput').click()">
+                                <i class="fa-solid fa-cloud-arrow-up fa-2x text-success mb-2"></i>
+                                <p class="mb-1 fw-semibold text-forest">Click to select photo</p>
+                                <small class="text-muted">Supports PNG, JPG, JPEG (Max 5MB)</small>
+                                <input type="file" id="leafImageInput" name="image" accept="image/*" style="display: none;" onchange="previewLeafImage(this)">
+                            </div>
+                            
+                            <div id="imagePreviewContainer" class="mb-3 d-none text-center">
+                                <img id="imagePreview" src="#" alt="Leaf Preview" class="img-fluid rounded border shadow-sm" style="max-height: 200px;">
+                            </div>
+                            
+                            <button type="submit" class="btn btn-agri-primary w-100 py-2">
+                                <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Scan Leaf with AI
+                            </button>
+                        </form>
+                        
+                        <div class="mt-4 border-top pt-3">
+                            <h6 class="fw-bold text-forest mb-2">Test Sample Showcase Leaves:</h6>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="useSampleImage('healthy')">Healthy Leaf</button>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="useSampleImage('early_blight')">Early Blight Leaf</button>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="useSampleImage('late_blight')">Late Blight Leaf</button>
+                                <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="useSampleImage('leaf_mold')">Leaf Mold Leaf</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center" id="diseaseResult">
+                        <div class="text-muted py-5">
+                            <i class="fa-solid fa-dna fa-4x text-success text-opacity-25 mb-3"></i>
+                            <h5>Diagnostic Report Panel</h5>
+                            <p>Upload a plant photo. The neural network detects infection rates, severity metrics, and exact treatment guidelines.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 4: Fertilizer Advisor -->
+        <div class="tab-pane fade" id="fertilizer-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="glass-card p-4">
+                        <h5 class="fw-bold text-forest mb-3">Soil Nutrient Deficiency Calculator</h5>
+                        <form id="fertilizerForm" onsubmit="submitFertilizerForm(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">Target Crop</label>
+                                    <select class="form-select form-control-agri" name="crop">
+                                        <option value="Tomato">Tomato</option>
+                                        <option value="Rice">Rice</option>
+                                        <option value="Wheat">Wheat</option>
+                                        <option value="Cotton">Cotton</option>
+                                        <option value="Maize">Maize</option>
+                                        <option value="Potato">Potato</option>
+                                        <option value="Onion">Onion</option>
+                                        <option value="Sugarcane">Sugarcane</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">Soil Texture / Type</label>
+                                    <select class="form-select form-control-agri" name="soil_type">
+                                        <option value="Alluvial">Alluvial Soil</option>
+                                        <option value="Black">Black Cotton Soil</option>
+                                        <option value="Red">Red Soil</option>
+                                        <option value="Sandy">Sandy Loam</option>
+                                        <option value="Clay">Clayey Soil</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 mb-4">
+                                    <label class="form-label-agri">Soil N (Nitrogen)</label>
+                                    <input type="number" class="form-control form-control-agri" name="n" min="5" max="150" value="50" required>
+                                </div>
+                                <div class="col-4 mb-4">
+                                    <label class="form-label-agri">Soil P (Phosphorus)</label>
+                                    <input type="number" class="form-control form-control-agri" name="p" min="5" max="150" value="30" required>
+                                </div>
+                                <div class="col-4 mb-4">
+                                    <label class="form-label-agri">Soil K (Potassium)</label>
+                                    <input type="number" class="form-control form-control-agri" name="k" min="5" max="150" value="35" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-agri-primary w-100 py-2">
+                                <i class="fa-solid fa-prescription-bottle-medical me-2"></i>Analyze & Recommend
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center" id="fertilizerResult">
+                        <div class="text-muted py-5">
+                            <i class="fa-solid fa-flask-vial fa-4x text-success text-opacity-25 mb-3"></i>
+                            <h5>Deficiency Report</h5>
+                            <p>Calculate optimal fertilizer amounts (Urea, Single Super Phosphate, MOP) based on soil deficiencies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 5: Irrigation Optimization -->
+        <div class="tab-pane fade" id="irrigation-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="glass-card p-4">
+                        <h5 class="fw-bold text-forest mb-3">Irrigation Water Optimization</h5>
+                        <form id="irrigationForm" onsubmit="calculateIrrigation(event)">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">Crop Type</label>
+                                    <select class="form-select form-control-agri" id="irriCrop">
+                                        <option value="Tomato">Tomato</option>
+                                        <option value="Rice">Rice</option>
+                                        <option value="Wheat">Wheat</option>
+                                        <option value="Cotton">Cotton</option>
+                                        <option value="Maize">Maize</option>
+                                        <option value="Potato">Potato</option>
+                                        <option value="Onion">Onion</option>
+                                        <option value="Sugarcane">Sugarcane</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label-agri">Soil Moisture (%)</label>
+                                    <input type="number" class="form-control form-control-agri" id="irriMoisture" min="5" max="100" value="38" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Air Temp (°C)</label>
+                                    <input type="number" class="form-control form-control-agri" id="irriTemp" value="31" required>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label-agri">Relative Humidity (%)</label>
+                                    <input type="number" class="form-control form-control-agri" id="irriHum" value="65" required>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <label class="form-label-agri">Growth Stage</label>
+                                <select class="form-select form-control-agri" id="irriStage">
+                                    <option value="Sowing">Sowing & Germination</option>
+                                    <option value="Vegetative">Vegetative Growth</option>
+                                    <option value="Flowering" selected>Flowering & Fruit Setting</option>
+                                    <option value="Harvesting">Harvesting Stage</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-agri-primary w-100 py-2">
+                                <i class="fa-solid fa-droplet-slash me-2"></i>Evaluate Irrigation Plan
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center" id="irrigationResult">
+                        <div class="text-muted py-5">
+                            <i class="fa-solid fa-compass-drafting fa-4x text-success text-opacity-25 mb-3"></i>
+                            <h5>Water Optimization Panel</h5>
+                            <p>Enter crop metrics to schedule exact upcoming watering requirements and conserve resources by up to 35%.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tab 6: Market Price Predictor -->
+        <div class="tab-pane fade" id="market-pane" role="tabpanel">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="glass-card p-4">
+                        <h5 class="fw-bold text-forest mb-3">Market Selling Decision Assistant</h5>
+                        <form id="priceForm" onsubmit="submitPriceForm(event)">
+                            <div class="mb-4">
+                                <label class="form-label-agri">Selected Crop</label>
+                                <select class="form-select form-control-agri" name="crop" id="priceCropSelector">
+                                    <option value="Tomato">Tomato</option>
+                                    <option value="Rice">Rice</option>
+                                    <option value="Wheat">Wheat</option>
+                                    <option value="Cotton">Cotton</option>
+                                    <option value="Maize">Maize</option>
+                                    <option value="Potato">Potato</option>
+                                    <option value="Onion" selected>Onion</option>
+                                    <option value="Sugarcane">Sugarcane</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-agri-primary w-100 py-2">
+                                <i class="fa-solid fa-scale-unbalanced me-2"></i>Forecast Pricing Trends
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="glass-card p-4 h-100 d-flex flex-column align-items-center justify-content-center text-center" id="priceResult">
+                        <div class="text-muted py-5">
+                            <i class="fa-solid fa-chart-line fa-4x text-success text-opacity-25 mb-3"></i>
+                            <h5>Selling Decision Panel</h5>
+                            <p>Generate future prices and compare profit margins to decide if you should hold or sell today.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Preview leaf image
+    function previewLeafImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imagePreview').src = e.target.result;
+                document.getElementById('imagePreviewContainer').classList.remove('d-none');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    
+    // Automatically use preloaded sample leaf files for rapid testing
+    function useSampleImage(type) {
+        const url = `/static/images/sample_${type}.jpg`;
+        // Fetch BGR image blob and feed it to the file input
+        fetch(url)
+            .then(res => res.blob())
+            .then(blob => {
+                const file = new File([blob], `sample_${type}.jpg`, { type: "image/jpeg" });
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                
+                const fileInput = document.getElementById('leafImageInput');
+                fileInput.files = dataTransfer.files;
+                previewLeafImage(fileInput);
+            })
+            .catch(err => {
+                alert("Please run ML training scripts first to generate sample leaf assets!");
+            });
+    }
+
+    // Submit Crop Advisor Form
+    function submitCropForm(e) {
+        e.preventDefault();
+        const form = document.getElementById('cropForm');
+        const formData = new FormData(form);
+        const resultDiv = document.getElementById('cropResult');
+        
+        resultDiv.innerHTML = `<div class="py-5"><div class="spinner-border text-success mb-3" role="status"></div><h5>Processing RF Classifier...</h5></div>`;
+        
+        fetch('/predict-crop', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger m-3">${data.error}</div>`;
+                return;
+            }
+            resultDiv.innerHTML = `
+                <div class="text-start w-100">
+                    <span class="badge bg-success mb-2 px-3 py-1 rounded-pill">Model Output</span>
+                    <h3 class="fw-bold text-forest">Recommended Crop: ${data.crop}</h3>
+                    <hr>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded shadow-sm border-start border-success border-4">
+                                <small class="text-muted d-block">Suitability Score</small>
+                                <span class="fs-4 fw-bold text-success">${data.suitability}%</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded shadow-sm border-start border-primary border-4">
+                                <small class="text-muted d-block">Est Profit / Acre</small>
+                                <span class="fs-4 fw-bold text-primary">₹${data.profit.toLocaleString()}</span>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 bg-light rounded shadow-sm d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="text-muted">Crop Risk Classification</small>
+                                    <p class="mb-0 fw-semibold">Soil & Weather Match Status</p>
+                                </div>
+                                <span class="badge px-3 py-2 rounded-pill ${data.risk === 'Low' ? 'bg-success' : (data.risk === 'Medium' ? 'bg-warning text-dark' : 'bg-danger')}">${data.risk} Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <small class="text-muted">Prediction logged to profile logs</small>
+                    </div>
+                </div>
+            `;
+        })
+        .catch(err => {
+            resultDiv.innerHTML = `<div class="alert alert-danger m-3">Network error executing ML model.</div>`;
+        });
+    }
+
+    // Submit Yield Form
+    function submitYieldForm(e) {
+        e.preventDefault();
+        const form = document.getElementById('yieldForm');
+        const formData = new FormData(form);
+        const resultDiv = document.getElementById('yieldResult');
+        
+        resultDiv.innerHTML = `<div class="py-5"><div class="spinner-border text-success mb-3" role="status"></div><h5>Processing Regressor...</h5></div>`;
+        
+        fetch('/predict-yield', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger m-3">${data.error}</div>`;
+                return;
+            }
+            resultDiv.innerHTML = `
+                <div class="text-start w-100">
+                    <span class="badge bg-success mb-2 px-3 py-1 rounded-pill">Yield Calculation</span>
+                    <h3 class="fw-bold text-forest">Estimated Yield: ${data.yield_per_acre} Tons/Acre</h3>
+                    <h5 class="text-muted mb-3">Total Production: ${data.total_production} Tons</h5>
+                    <hr>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <small class="text-muted">Model Accuracy</small>
+                            <p class="fw-semibold text-success"><i class="fa-solid fa-circle-check me-1"></i>${data.accuracy_score}% Validation</p>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Regional Average</small>
+                            <p class="fw-semibold text-muted">${data.comparison.average} Tons/Acre</p>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-light rounded border border-success border-opacity-25">
+                        <h6 class="fw-bold text-forest mb-2">Yield Performance Chart</h6>
+                        <div style="height: 120px; position: relative;">
+                            <canvas id="yieldChartMini"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Build mini chart
+            setTimeout(() => {
+                const ctx = document.getElementById('yieldChartMini').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Regional Average', 'Your Estimate'],
+                        datasets: [{
+                            data: [data.comparison.average, data.yield_per_acre],
+                            backgroundColor: ['#6c757d', '#2d6a4f'],
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { x: { beginAtZero: true } }
+                    }
+                });
+            }, 100);
+        })
+        .catch(err => {
+            resultDiv.innerHTML = `<div class="alert alert-danger m-3">Network error predicting yield.</div>`;
+        });
+    }
+
+    // Submit Disease Scanner Form
+    function submitDiseaseForm(e) {
+        e.preventDefault();
+        const form = document.getElementById('diseaseForm');
+        const formData = new FormData(form);
+        const resultDiv = document.getElementById('diseaseResult');
+        
+        if (!document.getElementById('leafImageInput').files.length) {
+            alert('Please select or upload a leaf photo first!');
+            return;
+        }
+        
+        resultDiv.innerHTML = `<div class="py-5"><div class="spinner-border text-success mb-3" role="status"></div><h5>Processing CNN Convolution...</h5></div>`;
+        
+        fetch('/detect-disease', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger m-3">${data.error}</div>`;
+                return;
+            }
+            resultDiv.innerHTML = `
+                <div class="text-start w-100">
+                    <span class="badge bg-danger mb-2 px-3 py-1 rounded-pill">Computer Vision Diagnosis</span>
+                    <h4 class="fw-bold text-forest mb-1">${data.disease}</h4>
+                    <p class="text-muted small">CNN Model Match Confidence: ${data.confidence}%</p>
+                    <hr class="my-2">
+                    
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded text-center">
+                                <small class="text-muted d-block">Infection Spread</small>
+                                <span class="fw-bold text-danger fs-5">${data.infection_percentage}%</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded text-center">
+                                <small class="text-muted d-block">Severity Level</small>
+                                <span class="badge px-3 py-2 rounded-pill mt-1 ${data.severity === 'High' ? 'bg-danger' : (data.severity === 'Medium' ? 'bg-warning text-dark' : 'bg-success')}">${data.severity}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3 p-3 bg-light rounded border-start border-warning border-4">
+                        <h6 class="fw-bold text-forest mb-1"><i class="fa-solid fa-prescription-bottle-medical me-1"></i>Organic / Chemical Treatment Plan:</h6>
+                        <p class="mb-0 small leading-relaxed">${data.treatment}</p>
+                    </div>
+                    
+                    <div class="p-3 bg-light rounded border-start border-success border-4">
+                        <h6 class="fw-bold text-forest mb-1"><i class="fa-solid fa-shield-halved me-1"></i>Prevention Tips:</h6>
+                        <p class="mb-0 small leading-relaxed">${data.tips}</p>
+                    </div>
+                </div>
+            `;
+        })
+        .catch(err => {
+            resultDiv.innerHTML = `<div class="alert alert-danger m-3">Error processing plant diagnosis model.</div>`;
+        });
+    }
+
+    // Submit Fertilizer Advisor Form
+    function submitFertilizerForm(e) {
+        e.preventDefault();
+        const form = document.getElementById('fertilizerForm');
+        const formData = new FormData(form);
+        const resultDiv = document.getElementById('fertilizerResult');
+        
+        resultDiv.innerHTML = `<div class="py-5"><div class="spinner-border text-success mb-3" role="status"></div><h5>Calculating Deficiencies...</h5></div>`;
+        
+        fetch('/recommend-fertilizer', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger m-3">${data.error}</div>`;
+                return;
+            }
+            resultDiv.innerHTML = `
+                <div class="text-start w-100">
+                    <span class="badge bg-success mb-2 px-3 py-1 rounded-pill">NPK Prescription</span>
+                    <h4 class="fw-bold text-forest">Deficiency: ${data.deficiency}</h4>
+                    <hr>
+                    <div class="mb-3 p-3 bg-success bg-opacity-10 rounded">
+                        <h6 class="fw-bold text-success mb-1">Recommended Fertilizer Type:</h6>
+                        <p class="mb-0 fs-5 fw-bold text-forest">${data.fertilizer}</p>
+                    </div>
+                    <div class="mb-3 p-3 bg-light rounded border border-success border-opacity-25">
+                        <h6 class="fw-bold text-forest mb-1">Dosage Requirements:</h6>
+                        <p class="mb-0 fs-5 fw-bold text-danger">${data.quantity}</p>
+                    </div>
+                    <div class="p-3 bg-light rounded border-start border-primary border-4">
+                        <h6 class="fw-bold text-forest mb-1"><i class="fa-solid fa-calendar-days me-1"></i>Split Application Schedule:</h6>
+                        <p class="mb-0 small text-muted">${data.plan}</p>
+                    </div>
+                </div>
+            `;
+        })
+        .catch(err => {
+            resultDiv.innerHTML = `<div class="alert alert-danger m-3">Error calculating fertilizer requirements.</div>`;
+        });
+    }
+
+    // Local Agronomy Calculator for Irrigation
+    function calculateIrrigation(e) {
+        e.preventDefault();
+        const crop = document.getElementById('irriCrop').value;
+        const moisture = parseFloat(document.getElementById('irriMoisture').value);
+        const temp = parseFloat(document.getElementById('irriTemp').value);
+        const hum = parseFloat(document.getElementById('irriHum').value);
+        const stage = document.getElementById('irriStage').value;
+        
+        const resultDiv = document.getElementById('irrigationResult');
+        resultDiv.innerHTML = `<div class="py-5"><div class="spinner-border text-primary" role="status"></div></div>`;
+        
+        setTimeout(() => {
+            // Base crop water values in Litres/Acre
+            const baseWater = {
+                'Rice': 8000, 'Tomato': 4000, 'Wheat': 3000, 'Cotton': 5000,
+                'Maize': 4000, 'Potato': 3500, 'Onion': 2500, 'Sugarcane': 10000
+            };
+            
+            const base = baseWater[crop] || 4000;
+            let waterRequired = 0;
+            let nextDays = 0;
+            let saving = 0;
+            
+            if (moisture > 70) {
+                waterRequired = 0;
+                nextDays = 4;
+                saving = 100;
+            } else {
+                // Scaling calculation
+                let stageFactor = 1.0;
+                if (stage === 'Sowing') stageFactor = 0.8;
+                else if (stage === 'Vegetative') stageFactor = 1.2;
+                else if (stage === 'Flowering') stageFactor = 1.5;
+                else if (stage === 'Harvesting') stageFactor = 0.5;
+                
+                let moistureFactor = (70 - moisture) / 40;
+                if (moistureFactor < 0.2) moistureFactor = 0.2;
+                
+                let weatherFactor = 1.0;
+                if (temp > 32) weatherFactor += 0.2;
+                if (hum > 80) weatherFactor -= 0.15;
+                
+                waterRequired = Math.round(base * stageFactor * moistureFactor * weatherFactor);
+                
+                if (moisture < 30) {
+                    nextDays = 0; // Water immediately
+                } else if (moisture < 50) {
+                    nextDays = 1; // Water tomorrow
+                } else {
+                    nextDays = 2; // Water in 2 days
+                }
+                
+                // Saving optimization percentage
+                saving = Math.round(15 + (moisture / 2.0));
+            }
+            
+            resultDiv.innerHTML = `
+                <div class="text-start w-100">
+                    <span class="badge bg-primary mb-2 px-3 py-1 rounded-pill">Irrigation Optimization</span>
+                    <h3 class="fw-bold text-forest">Water Required: ${waterRequired} Litres / Acre</h3>
+                    <hr>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded text-center">
+                                <small class="text-muted d-block">Next Irrigation Schedule</small>
+                                <span class="fs-4 fw-bold text-primary">${nextDays === 0 ? 'Irrigate Immediately' : (nextDays === 1 ? 'Water Tomorrow' : `In ${nextDays} Days`)}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded text-center">
+                                <small class="text-muted d-block">Water Resource Saving</small>
+                                <span class="fs-4 fw-bold text-success">${saving}% Saving</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-light rounded border-start border-success border-4">
+                        <h6 class="fw-bold text-forest mb-1">Drip Irrigation Alert:</h6>
+                        <p class="mb-0 small text-muted">For ${crop} in ${stage} stage, drip emission rate of 2.4 L/hr for 45 minutes is recommended to maintain optimal root zone moisture.</p>
+                    </div>
+                </div>
+            `;
+        }, 600);
+    }
+
+    // Submit Market Forecasting Form
+    function submitPriceForm(e) {
+        e.preventDefault();
+        const crop = document.getElementById('priceCropSelector').value;
+        const resultDiv = document.getElementById('priceResult');
+        
+        resultDiv.innerHTML = `<div class="py-5"><div class="spinner-border text-success" role="status"></div></div>`;
+        
+        const formData = new FormData();
+        formData.append('crop', crop);
+        
+        fetch('/predict-price', {
+            method: 'POST',
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger m-3">${data.error}</div>`;
+                return;
+            }
+            
+            resultDiv.innerHTML = `
+                <div class="text-start w-100">
+                    <span class="badge bg-success mb-2 px-3 py-1 rounded-pill">Market Predictor</span>
+                    <h3 class="fw-bold text-forest">Current Price: ₹${data.current_price} / Quintal</h3>
+                    <h5 class="text-muted">AI Forecast (Next 15 days): Max ₹${data.predicted_price}</h5>
+                    <hr>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded text-center border-start border-success border-4">
+                                <small class="text-muted d-block">Recommended Action</small>
+                                <span class="fs-5 fw-bold text-success">${data.decision}</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-3 bg-light rounded text-center border-start border-primary border-4">
+                                <small class="text-muted d-block">Expected Profit Diff</small>
+                                <span class="fs-5 fw-bold text-primary">+₹${data.profit_diff} / qtl</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-light rounded border border-success border-opacity-25">
+                        <h6 class="fw-bold text-forest mb-2">Future Price Curve (INR/qtl)</h6>
+                        <div style="height: 120px; position: relative;">
+                            <canvas id="priceChartMiniContainer"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                const ctx = document.getElementById('priceChartMiniContainer').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.dates,
+                        datasets: [{
+                            data: data.prices,
+                            borderColor: '#2d6a4f',
+                            backgroundColor: 'rgba(82, 183, 136, 0.1)',
+                            fill: true,
+                            tension: 0.2,
+                            borderWidth: 2,
+                            pointRadius: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: { y: { beginAtZero: false } }
+                    }
+                });
+            }, 100);
+        })
+        .catch(err => {
+            resultDiv.innerHTML = `<div class="alert alert-danger m-3">Error calculating price forecast.</div>`;
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg glass-card chat-window-km">
+                <!-- Chat Window Header -->
+                <div class="card-header bg-success bg-opacity-75 text-white d-flex justify-content-between align-items-center py-3" style="background-color: var(--primary-green) !important; border-top-left-radius: var(--border-radius-lg); border-top-right-radius: var(--border-radius-lg);">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white text-success p-2 rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                            <i class="fa-solid fa-robot fa-lg"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-0 fw-bold">Krishi AI Assistant</h5>
+                            <small class="text-white-50"><i class="fa-solid fa-circle text-success me-1 small"></i> Online farming advisor</small>
+                        </div>
+                    </div>
+                    <!-- Language Toggle -->
+                    <div>
+                        <select class="form-select form-select-sm rounded-pill border-0 px-3" id="langSelector">
+                            <option value="en" selected>English</option>
+                            <option value="hi">हिंदी (Hindi)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Chat Message Content Area -->
+                <div class="chat-messages-box d-flex flex-column" id="chatContainer">
+                    <div class="chat-bubble-km chat-bubble-bot">
+                        Hello! I am your <strong>Krishi AI Assistant</strong>. Ask me anything about soil NPK levels, plant leaf diseases, water scheduling, or market crop pricing trends.
+                    </div>
+                </div>
+                
+                <!-- Typing Indicator (Animated) -->
+                <div class="px-4 py-2 d-none" id="typingIndicator">
+                    <small class="text-muted"><i class="fa-solid fa-ellipsis fa-bounce me-1"></i> Krishi AI is compiling answer...</small>
+                </div>
+                
+                <!-- Suggestion Chips -->
+                <div class="px-3 py-2 bg-light border-top">
+                    <small class="text-muted d-block mb-1 fw-bold">Suggested Questions:</small>
+                    <div class="d-flex gap-2 flex-wrap">
+                        <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="sendSuggestedQuestion('Which crop should I grow?')">Which crop should I grow?</button>
+                        <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="sendSuggestedQuestion('How much fertilizer required?')">How much fertilizer required?</button>
+                        <button type="button" class="btn btn-outline-success btn-sm rounded-pill" onclick="sendSuggestedQuestion('Why are leaves turning yellow?')">Why are leaves turning yellow?</button>
+                    </div>
+                </div>
+                
+                <!-- Input Message Box -->
+                <div class="card-footer bg-white border-0 py-3" style="border-bottom-left-radius: var(--border-radius-lg); border-bottom-right-radius: var(--border-radius-lg);">
+                    <form id="chatForm" onsubmit="submitChatMessage(event)" class="input-group">
+                        <input type="text" class="form-control form-control-km py-2.5" id="chatInput" placeholder="Type agricultural query..." style="border-top-right-radius: 0; border-bottom-right-radius: 0; padding-left:20px;" required>
+                        <button class="btn btn-km-primary px-4" type="submit" id="chatSendBtn" style="border-top-left-radius: 0; border-bottom-left-radius: 0;">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const chatContainer = document.getElementById('chatContainer');
+    const chatInput = document.getElementById('chatInput');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const langSelector = document.getElementById('langSelector');
+    
+    function appendMessage(text, isUser = false) {
+        const bubble = document.createElement('div');
+        bubble.className = `chat-bubble-km ${isUser ? 'chat-bubble-user' : 'chat-bubble-bot'}`;
+        bubble.innerText = text;
+        chatContainer.appendChild(bubble);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+    
+    function sendSuggestedQuestion(question) {
+        chatInput.value = question;
+        document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+    }
+    
+    function submitChatMessage(event) {
+        event.preventDefault();
+        const text = chatInput.value.trim();
+        if (!text) return;
+        
+        // Append user query
+        appendMessage(text, true);
+        chatInput.value = '';
+        
+        // Show typing indicator
+        typingIndicator.classList.remove('d-none');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
+        const lang = langSelector.value;
+        
+        // Call chatbot endpoint with timeout
+        fetchWithTimeout('/chatbot', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                message: text,
+                language: lang
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            typingIndicator.classList.add('d-none');
+            appendMessage(data.response, false);
+            
+            // Speak the response using synthesis if assistant is active
+            if ('speechSynthesis' in window) {
+                speak(data.response);
+            }
+        })
+        .catch(err => {
+            typingIndicator.classList.add('d-none');
+            appendMessage("Sorry, I experienced a timeout. Please try asking again.", false);
+        });
+    }
+</script>
+{% endblock %}

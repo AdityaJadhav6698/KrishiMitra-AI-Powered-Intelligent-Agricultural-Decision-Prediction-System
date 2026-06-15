@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card border-0 shadow-lg glass-card p-4">
+                <div class="card-body text-center">
+                    <div class="bg-success text-white d-inline-flex p-3 rounded-circle mb-3 shadow-sm" style="background: linear-gradient(135deg, var(--primary-green) 0%, var(--secondary-green) 100%) !important;">
+                        <i class="fa-solid fa-user-lock fa-xl"></i>
+                    </div>
+                    <h3 class="fw-bold text-forest mb-2">Welcome Back</h3>
+                    <p class="text-muted mb-4">Log in to your KrishiMitra Farm Digital Twin</p>
+                    
+                    <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+                        <!-- Username -->
+                        <div class="input-group-km text-start">
+                            <i class="fa-solid fa-user input-icon"></i>
+                            <input type="text" class="form-control form-control-km" id="username" name="username" placeholder="Enter username" required>
+                        </div>
+                        
+                        <!-- Password -->
+                        <div class="input-group-km text-start">
+                            <i class="fa-solid fa-lock input-icon"></i>
+                            <input type="password" class="form-control form-control-km" id="password" name="password" placeholder="Enter password" required>
+                            <span class="password-toggle" onclick="togglePasswordVisibility()"><i class="fa-solid fa-eye" id="eyeIcon"></i></span>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-km-primary w-100 py-2.5 rounded-pill mb-3" id="submitBtn">
+                            <i class="fa-solid fa-right-to-bracket me-2"></i>Sign In
+                        </button>
+                    </form>
+                    
+                    <p class="mb-0 text-muted">New to KrishiMitra? <a href="{{ url_for('auth.register') }}" class="text-success fw-bold text-decoration-none">Register here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function togglePasswordVisibility() {
+        const passwordField = document.getElementById('password');
+        const eyeIcon = document.getElementById('eyeIcon');
+        if (passwordField.type === 'password') {
+            passwordField.type = 'text';
+            eyeIcon.className = 'fa-solid fa-eye-slash';
+        } else {
+            passwordField.type = 'password';
+            eyeIcon.className = 'fa-solid fa-eye';
+        }
+    }
+</script>
+{% endblock %}
